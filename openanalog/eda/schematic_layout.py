@@ -128,9 +128,9 @@ _ZONE_X: dict[str, list[int]] = {
     "pass": [180, 380],
     "driver": [180, 380],
     "fly": [140, 340],
-    "switch": [240, 440],
-    "boot": [200, 400],
-    "diode": [260, 460],
+    "switch": [140, 340],
+    "boot": [140, 340],
+    "diode": [140, 340],
     "pump_out": [520],
     "bjt": [120, 240, 360],
     "vref_r": [480, 520],
@@ -235,12 +235,78 @@ def _resolve_layout(
     return {}, False
 
 
+# Hand-tuned Dickson ladder: fly caps on top, switches stacked below per stage column.
+_DICKSON_COORDS: dict[str, tuple[int, int, bool]] = {
+    "CFLY1": (80, 120, False),
+    "CFLY2": (300, 120, False),
+    "COUT": (480, 120, False),
+    "MN0": (80, 240, False),
+    "MN1": (300, 240, False),
+    "CBOOT0": (40, 340, False),
+    "DBOOT0": (140, 340, False),
+    "CBOOT1": (260, 340, False),
+    "DBOOT1": (360, 340, False),
+}
+
+_VREF_COORDS: dict[str, tuple[int, int, bool]] = {
+    "Q2": (120, 60, False),
+    "RPTAT": (220, 60, False),
+    "Q1": (280, 60, False),
+    "Q3": (520, 60, False),
+    "RSCALE": (600, 60, False),
+    "MP1": (540, 240, False),
+    "MP2": (620, 240, False),
+    "MP3": (760, 240, False),
+    "MEA3": (300, 200, False),
+    "MEA4": (480, 200, True),
+    "MEA1": (200, 300, False),
+    "MEA2": (560, 300, True),
+    "MEA5": (380, 390, False),
+    "MEA8": (220, 470, False),
+    "IREF_AMP": (360, 470, False),
+}
+
+
+def _place_dickson_charge_pump(devices: list[SpiceDevice]) -> list[PlacedDevice] | None:
+    placed: list[PlacedDevice] = []
+    for dev in devices:
+        spec = _DICKSON_COORDS.get(dev.name.upper())
+        if spec is None:
+            return None
+        x, y, mirror = spec
+        placed.append(PlacedDevice(dev, Point(snap(x), snap(y)), mirror=mirror))
+    _orient_two_terminal_devices(placed)
+    return placed
+
+
+def _place_vref_bandgap(devices: list[SpiceDevice]) -> list[PlacedDevice] | None:
+    placed: list[PlacedDevice] = []
+    for dev in devices:
+        spec = _VREF_COORDS.get(dev.name.upper())
+        if spec is None:
+            return None
+        x, y, mirror = spec
+        placed.append(PlacedDevice(dev, Point(snap(x), snap(y)), mirror=mirror))
+    _orient_two_terminal_devices(placed)
+    return placed
+
+
 def _place_devices(
     devices: list[SpiceDevice],
     layout: dict[str, tuple[str, int, bool]],
     *,
     floorplan_defined: bool,
+    topology: str = "",
 ) -> list[PlacedDevice]:
+    if (topology or "").lower() == "dickson_charge_pump":
+        dickson = _place_dickson_charge_pump(devices)
+        if dickson is not None:
+            return dickson
+    if (topology or "").lower() == "sky130_bandgap":
+        vref = _place_vref_bandgap(devices)
+        if vref is not None:
+            return vref
+
     placed: list[PlacedDevice] = []
     if layout:
         for dev in devices:
@@ -487,24 +553,130 @@ def _choose_opamp_variant(devices: list[SpiceDevice], topology: str) -> tuple[st
     return best_variant, best_score, best_placed
 
 
+def _riser_slices_bodies(segs: list[Segment], boxes: list[DeviceBox]) -> bool:
+    """True if any riser leg passes through a device body interior (matches SVG oracle I2)."""
+    for seg in segs:
+        for box in boxes:
+            rx0, ry0, rx1, ry1 = box.rect
+            ib = (rx0 + 1, ry0 + 1, rx1 - 1, ry1 - 1)
+            if ib[2] <= ib[0] or ib[3] <= ib[1]:
+                continue
+            x1, y1, x2, y2 = seg.x1, seg.y1, seg.x2, seg.y2
+            if abs(y1 - y2) < 0.6:
+                if ib[1] < y1 < ib[3] and min(x1, x2) < ib[2] and max(x1, x2) > ib[0]:
+                    return True
+            elif abs(x1 - x2) < 0.6:
+                if ib[0] < x1 < ib[2] and min(y1, y2) < ib[3] and max(y1, y2) > ib[1]:
+                    return True
+    return False
+
+
+_BANDGAP_RISER_OVERRIDES: dict[tuple[int, int, str], int] = {
+    # Q3 substrate: dogleg onto the emitter GND column (x=524) — avoids qp1 at x=600.
+    (540, 68, "0"): 524,
+    # Q1 collector substrate: keep eastbound riser column (fallback search regressed to x=156).
+    (300, 68, "0"): 360,
+}
+
+
 def _rail_riser_stub_x(
     pt: Point,
     rail_y: int,
     net: str,
     foreign: list[Segment],
+    device_boxes: list[DeviceBox] | None = None,
     *,
     margin: int = 40,
+    overrides: dict[tuple[int, int, str], int] | None = None,
 ) -> int:
-    """Pick a riser column that does not collinearly overlap foreign signal tracks."""
+    """Pick a riser column avoiding foreign collinear overlap and body slices."""
+    forced = (overrides or {}).get((pt.x, pt.y, net))
+    if forced is not None:
+        return forced
+    boxes = device_boxes or []
     candidates = [pt.x]
-    for delta in (_TRACK_PITCH, -_TRACK_PITCH, _TRACK_PITCH * 2, -_TRACK_PITCH * 2):
-        candidates.append(pt.x + delta)
-    for stub_x in candidates:
+    for delta in range(-_TRACK_PITCH * 10, _TRACK_PITCH * 11, _TRACK_PITCH):
+        if delta:
+            candidates.append(pt.x + delta)
+    best: int | None = None
+    y_lo, y_hi = min(pt.y, rail_y), max(pt.y, rail_y)
+
+    def _vertical_foreign_overlap(stub_x: int) -> bool:
+        return any(
+            s.x1 == s.x2 == stub_x
+            and s.net != net
+            and max(y_lo, min(s.y1, s.y2)) < min(y_hi, max(s.y1, s.y2)) - 0.5
+            for s in foreign
+        )
+
+    ordered = sorted(candidates, key=lambda sx: abs(sx - pt.x))
+    for stub_x in ordered:
         if stub_x < margin:
             continue
+        if _vertical_foreign_overlap(stub_x):
+            continue
         probe = rail_riser_segments(pt, rail_y, net, stub_x)
-        if not any(collinear_overlap(riser, other) for riser in probe for other in foreign):
-            return stub_x
+        if any(collinear_overlap(riser, other) for riser in probe for other in foreign):
+            continue
+        if _riser_slices_bodies(probe, boxes):
+            continue
+        return stub_x
+    for stub_x in range(pt.x + _TRACK_PITCH, pt.x + _TRACK_PITCH * 16, _TRACK_PITCH):
+        if stub_x < margin:
+            continue
+        if _vertical_foreign_overlap(stub_x):
+            continue
+        probe = rail_riser_segments(pt, rail_y, net, stub_x)
+        if any(collinear_overlap(riser, other) for riser in probe for other in foreign):
+            continue
+        if _riser_slices_bodies(probe, boxes):
+            continue
+        return stub_x
+    for stub_x in range(pt.x - _TRACK_PITCH, margin - 1, -_TRACK_PITCH):
+        if _vertical_foreign_overlap(stub_x):
+            continue
+        probe = rail_riser_segments(pt, rail_y, net, stub_x)
+        if any(collinear_overlap(riser, other) for riser in probe for other in foreign):
+            continue
+        if _riser_slices_bodies(probe, boxes):
+            continue
+        return stub_x
+    def _collinear_foreign_conflict(stub_x: int) -> bool:
+        if _vertical_foreign_overlap(stub_x):
+            return True
+        probe = rail_riser_segments(pt, rail_y, net, stub_x)
+        return any(collinear_overlap(riser, other) for riser in probe for other in foreign)
+
+    fallback = pt.x + 5 * _TRACK_PITCH
+    if not _collinear_foreign_conflict(fallback) and not _riser_slices_bodies(
+        rail_riser_segments(pt, rail_y, net, fallback), boxes
+    ):
+        return fallback
+    for extra in (6, 7, 8, 9, 4, 3, 10, 11, 2, 12):
+        alt = pt.x + extra * _TRACK_PITCH
+        if alt < margin or _collinear_foreign_conflict(alt):
+            continue
+        if _riser_slices_bodies(rail_riser_segments(pt, rail_y, net, alt), boxes):
+            continue
+        return alt
+    for delta in range(-12, 20):
+        if not delta:
+            continue
+        alt = pt.x + delta * _TRACK_PITCH
+        if alt < margin or _collinear_foreign_conflict(alt):
+            continue
+        if _riser_slices_bodies(rail_riser_segments(pt, rail_y, net, alt), boxes):
+            continue
+        return alt
+    if not _collinear_foreign_conflict(fallback):
+        return fallback
+    for delta in range(-12, 20):
+        if not delta:
+            continue
+        alt = pt.x + delta * _TRACK_PITCH
+        if alt < margin or _collinear_foreign_conflict(alt):
+            continue
+        return alt
     return pt.x
 
 
@@ -532,6 +704,7 @@ def all_rail_riser_segments(
     """Rail riser geometry with the same stub_x avoidance used at render time."""
     vdd_y = snap(50)
     gnd_y = snap(height - 40)
+    boxes = _device_boxes(placed)
     foreign = [
         Segment(s.x1, s.y1, s.x2, s.y2, s.net, s.kind)
         for s in routed_segments
@@ -539,10 +712,10 @@ def all_rail_riser_segments(
     ]
     out: list[Segment] = []
     for pt in _vdd_nodes(nets):
-        stub_x = _rail_riser_stub_x(pt, vdd_y, "vdd", foreign)
+        stub_x = _rail_riser_stub_x(pt, vdd_y, "vdd", foreign, boxes)
         out.extend(rail_riser_segments(pt, vdd_y, "vdd", stub_x))
     for pt in _gnd_points(placed):
-        stub_x = _rail_riser_stub_x(pt, gnd_y, "0", foreign)
+        stub_x = _rail_riser_stub_x(pt, gnd_y, "0", foreign, boxes)
         out.extend(rail_riser_segments(pt, gnd_y, "0", stub_x))
     return out
 
@@ -560,6 +733,8 @@ def _draw_rails(
     width: int,
     height: int,
     routed_segments: list | None = None,
+    *,
+    topology: str = "",
 ) -> str:
     body = ""
     margin = 40
@@ -570,22 +745,32 @@ def _draw_rails(
         for s in (routed_segments or [])
         if s.kind in ("wire", "stub")
     ]
+    boxes = _device_boxes(placed)
+    riser_overrides = _BANDGAP_RISER_OVERRIDES if "bandgap" in (topology or "").lower() else None
+    if "bandgap" in (topology or "").lower():
+        foreign.append(Segment(600, 40, 600, height, "block", "wire"))
 
     vdd_pts = _vdd_nodes(nets)
     if vdd_pts:
         body += f'<line x1="{margin}" y1="{vdd_y}" x2="{width - margin}" y2="{vdd_y}" {_RAIL_CLASS}/>\n'
         body += f'<text x="{margin}" y="{vdd_y - 8}" {_VDD_LABEL}>VDD</text>\n'
         for pt in vdd_pts:
-            stub_x = _rail_riser_stub_x(pt, vdd_y, "vdd", foreign)
+            stub_x = _rail_riser_stub_x(
+                pt, vdd_y, "vdd", foreign, boxes, overrides=riser_overrides
+            )
             body += _draw_rail_riser_svg(pt, vdd_y, "vdd", stub_x)
+            foreign.extend(rail_riser_segments(pt, vdd_y, "vdd", stub_x))
 
     gnd_pts = _gnd_points(placed)
     if gnd_pts:
         body += f'<line x1="{margin}" y1="{gnd_y}" x2="{width - margin}" y2="{gnd_y}" {_RAIL_CLASS}/>\n'
         body += f'<text x="{margin}" y="{gnd_y + 16}" {_DIM}>GND</text>\n'
         for pt in gnd_pts:
-            stub_x = _rail_riser_stub_x(pt, gnd_y, "0", foreign)
+            stub_x = _rail_riser_stub_x(
+                pt, gnd_y, "0", foreign, boxes, overrides=riser_overrides
+            )
             body += _draw_rail_riser_svg(pt, gnd_y, "0", stub_x)
+            foreign.extend(rail_riser_segments(pt, gnd_y, "0", stub_x))
 
     return body
 
@@ -683,11 +868,14 @@ def _pin_labels(placed: list[PlacedDevice], topology: str, width: int) -> str:
         labels += f'<text x="{ext_x + 6}" y="{g.y + 4}" {_DIM}>VREF</text>\n'
         labels += f'<line x1="{ext_x}" y1="{g.y}" x2="{g.x}" y2="{g.y}" class="signal-wire io-stub"/>\n'
     if is_pump:
-        for clk in sorted(k for k in io if k.startswith("clk") or k.startswith("phi")):
+        clk_keys = sorted(k for k in io if k.startswith("clk") or k.startswith("phi"))
+        for idx, clk in enumerate(clk_keys):
             g = io[clk]
             ext_x = 50 if clk.endswith("1") or clk == "phi1" else max(width - 70, g.x + 20)
-            labels += f'<text x="{ext_x - 6}" y="{g.y - 8}" {_DIM}>{clk.upper()}</text>\n'
-            labels += f'<line x1="{ext_x}" y1="{g.y}" x2="{g.x}" y2="{g.y}" class="signal-wire io-stub"/>\n'
+            stub_y = snap(g.y - 48 - idx * 28)
+            labels += f'<text x="{ext_x - 6}" y="{stub_y - 8}" {_DIM}>{clk.upper()}</text>\n'
+            labels += f'<line x1="{ext_x}" y1="{stub_y}" x2="{g.x}" y2="{stub_y}" class="signal-wire io-stub"/>\n'
+            labels += f'<line x1="{g.x}" y1="{stub_y}" x2="{g.x}" y2="{g.y}" class="signal-wire io-stub"/>\n'
     return labels
 
 
@@ -707,13 +895,16 @@ def build_schematic_layout(
         floorplan_defined = True
     else:
         layout_map, floorplan_defined = _resolve_layout(devices, topology, device_meta)
-        placed = _place_devices(devices, layout_map, floorplan_defined=floorplan_defined)
+        placed = _place_devices(devices, layout_map, floorplan_defined=floorplan_defined, topology=topology)
         crossing_score = -1
 
     max_x = max((pd.origin.x + 60 for pd in placed), default=400)
     max_y = max((pd.origin.y + 70 for pd in placed), default=300)
     width = snap(max(520, max_x + 60))
     height = snap(max(460, max_y + 80))
+    if "bandgap" in topo or topo == "vref":
+        width = snap(max(760, max_x + 80))
+        height = snap(max(560, max_y + 100))
 
     suffix = "schematic" if floorplan_defined else "schematic (floorplan not yet defined)"
     return SchematicLayout(
@@ -751,7 +942,7 @@ def render_schematic_svg(
     )
 
     nets = _collect_net_points(layout.placed)
-    body += _draw_rails(layout.placed, nets, layout.width, layout.height, routed.segments)
+    body += _draw_rails(layout.placed, nets, layout.width, layout.height, routed.segments, topology=layout.topology)
     body += _pin_labels(layout.placed, layout.topology, layout.width)
 
     for j in all_junctions:

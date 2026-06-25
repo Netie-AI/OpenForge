@@ -18,6 +18,7 @@ _COUT_IS_DUT = frozenset({"dickson_charge_pump"})
 
 def is_schematic_testbench(dev: SpiceDevice, *, topology: str = "") -> bool:
     """True if this parsed device is simulation harness, not DUT artwork."""
+    topo = (topology or "").lower()
     name = dev.name.upper()
     if dev.kind == "V":
         return True
@@ -49,21 +50,17 @@ def dut_devices_for_schematic(
 
 def _sky130_vref_devices() -> list[SpiceDevice]:
     """Bandgap netlist for schematic when bundled models defer vref emit."""
-    import os
-
     from openanalog.eda.netlist_graph import parse_spice_devices
     from openanalog.forge.topologies.vref import VRefParams, VRefTopology
+    from openanalog.sim.models import active_model_set, set_active_model_set
 
-    prev = os.environ.get("OPENFORGE_MODEL_SET")
-    os.environ["OPENFORGE_MODEL_SET"] = "sky130"
+    prev = active_model_set()
+    set_active_model_set("sky130")
     try:
         netlist = VRefTopology().emit_netlist(VRefParams())
         return parse_spice_devices(netlist)
     finally:
-        if prev is None:
-            os.environ.pop("OPENFORGE_MODEL_SET", None)
-        else:
-            os.environ["OPENFORGE_MODEL_SET"] = prev
+        set_active_model_set(prev)
 
 
 def schematic_devices(

@@ -640,6 +640,44 @@ def _trim_redundant_vertical_spurs(segments: list[RoutedSegment]) -> list[Routed
     return trimmed
 
 
+def _point_on_wire_segment(px: int, py: int, seg: RoutedSegment) -> bool:
+    x1, y1, x2, y2 = seg.x1, seg.y1, seg.x2, seg.y2
+    if x1 == x2 == px:
+        return min(y1, y2) <= py <= max(y1, y2)
+    if y1 == y2 == py:
+        return min(x1, x2) <= px <= max(x1, x2)
+    return (px, py) in ((x1, y1), (x2, y2))
+
+
+def _stub_end_on_wires(pt: Point, wire_segs: list[RoutedSegment]) -> bool:
+    return any(_point_on_wire_segment(pt.x, pt.y, s) for s in wire_segs)
+
+
+def _connect_orphan_stub_ends(
+    net_name: str,
+    stubs: list[TerminalStub],
+    segments: list[RoutedSegment],
+) -> None:
+    """Attach any stub end not yet on a routed wire (MST trim can orphan gates)."""
+    wire_segs = [s for s in segments if s.net == net_name and s.kind == "wire"]
+    if not wire_segs:
+        return
+    for stub in stubs:
+        if _stub_end_on_wires(stub.stub_end, wire_segs):
+            continue
+        best_tap: Point | None = None
+        best_dist = 10**9
+        for seg in wire_segs:
+            tap, dist = _nearest_tap_on_segment(stub.stub_end, seg)
+            if dist < best_dist:
+                best_dist = dist
+                best_tap = tap
+        if best_tap is None:
+            continue
+        segments.extend(_orthogonal_tap_segments(stub.stub_end, best_tap, net_name))
+        wire_segs = [s for s in segments if s.net == net_name and s.kind == "wire"]
+
+
 def _is_passive_bridge(dev: SpiceDevice) -> bool:
     return dev.kind in ("C", "R") and len(dev.nodes) == 2
 
@@ -851,7 +889,7 @@ def route_nets(
                 )
             )
 
-        ends = [s.stub_end for s in route_stubs]
+        ends = [s.stub_end for s in stubs]
         unique_ends: list[Point] = []
         seen: set[tuple[int, int]] = set()
         for p in ends:
@@ -888,6 +926,16 @@ def route_nets(
     all_segments = _repair_collinear_overlaps(all_segments)
     all_segments = _merge_collinear(all_segments)
     all_segments = _trim_redundant_vertical_spurs(all_segments)
+    all_segments = _merge_collinear(all_segments)
+    for net_name, stubs in net_stubs.items():
+        if len(stubs) >= 2:
+            _connect_orphan_stub_ends(net_name, stubs, all_segments)
+    passive_names = _passive_dev_names(placed)
+    for net_name, stubs in net_stubs.items():
+        passive_stubs = [s for s in stubs if s.dev_name in passive_names]
+        if passive_stubs:
+            net_segs = [s for s in all_segments if s.net == net_name and s.kind == "wire"]
+            _tap_passive_stubs(passive_stubs, net_name, net_segs, all_segments)
     all_segments = _merge_collinear(all_segments)
     all_junctions = electrical_junction_points(all_segments)
     return RouteResult(segments=all_segments, junctions=all_junctions)
@@ -956,7 +1004,7 @@ def _render_segment_with_hops(
     if seg.y1 == seg.y2:
         y = seg.y1
         x_lo, x_hi = sorted((seg.x1, seg.x2))
-        xs = sorted({cx for cx, cy in crossings if x_lo < cx < x_hi and cy == y})
+        xs = sorted({cx for cx, cy in crossings if x_lo <= cx <= x_hi and cy == y})
         cursor = x_lo
         for cx in xs:
             if cx - r > cursor:
@@ -970,7 +1018,7 @@ def _render_segment_with_hops(
     if seg.x1 == seg.x2:
         x = seg.x1
         y_lo, y_hi = sorted((seg.y1, seg.y2))
-        ys = sorted({cy for cx, cy in crossings if y_lo < cy < y_hi and cx == x})
+        ys = sorted({cy for cx, cy in crossings if y_lo <= cy <= y_hi and cx == x})
         cursor = y_lo
         for cy in ys:
             if cy - r > cursor:

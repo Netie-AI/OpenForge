@@ -125,7 +125,8 @@
 <line x1="370" y1="254" x2="380" y2="254" class="signal-wire terminal-stub"/>
 <line x1="40" y1="50" x2="540" y2="50" class="signal-wire rail"/>
 <text x="40" y="42" class="rail-label" fill="#5ad1c9">VDD</text>
-<line x1="340" y1="406" x2="340" y2="50" class="signal-wire"/>
+<line x1="340" y1="406" x2="400" y2="406" class="signal-wire"/>
+<line x1="400" y1="406" x2="400" y2="50" class="signal-wire"/>
 <line x1="172" y1="130" x2="172" y2="50" class="signal-wire"/>
 <line x1="344" y1="130" x2="344" y2="50" class="signal-wire"/>
 <line x1="492" y1="130" x2="492" y2="50" class="signal-wire"/>

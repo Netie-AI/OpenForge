@@ -138,6 +138,7 @@ Functional equivalent of “Gym / RL reward”: **`score_design` + `meets_all` +
 | Item | Trigger condition |
 |------|-------------------|
 | Body/bulk terminal modeling expansion | Reopen only after all current schematic terminal-attachment gates stay green across opamp/comparator/switch/charge_pump/vref for two consecutive windows |
+| **4-phase non-overlapping Dickson + dynamic gate biasing + layout** | Reopen only when **all 5** dev-mode schematic categories floorplanned clean (0 floating pins, 0 body slices, pytest hop/junction gates) **and** a hard demo need for 4-phase pump exists. Simulation of existing 2-phase bootstrapped pump already passes RS2660 Phase 1c — this is new topology + Phase 7+ layout, not a render fix. |
 | C/Rust rewrite of routing core | Reopen only if Python router fails performance target on documented benchmark netlists (attach profiler + threshold miss evidence) |
 | Draggable schematic editor | Reopen only after static auto-render quality gates are stable and UI E2E checklist passes without schematic regressions |
 | Autosave/editor persistence | Reopen only after draggable editor scope is explicitly opened and accepted by owner |

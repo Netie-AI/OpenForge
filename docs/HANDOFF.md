@@ -1,7 +1,7 @@
 # OpenForge — Session Handoff
 
-**Updated:** 2026-06-21 (schematic 0.9: M4 body-slice fixed via per-net routing margins + active-body slice scorer)  
-**HEAD (local):** `4de4664` on `feat/schematic-orthogonal-router` — schematic 0.9 committed; switch body-slice trace **open**
+**Updated:** 2026-06-21 (schematic gate: SVG oracle `scripts/verify_schematic_render.py` — all 5 categories PASS on emitted SVGs)  
+**HEAD (local):** uncommitted WIP on `feat/schematic-orthogonal-router` atop `b45ed59`
 
 **Structural log:** `docs/semicon-log.md` entries 2–6 — vref Option B locked; CMRR bench landed but requires normalization/fixture follow-up before acceptance.
 
@@ -53,6 +53,8 @@ Broader product vision (CEO master plan tail in `AGENT_PLAN.md`): Palantir/Caden
 
 | Item | Notes |
 |------|-------|
+| **Schematic gate — SVG oracle (canonical)** | `scripts/verify_schematic_render.py` parses **emitted SVG**, not in-memory graph. Five-category trace subprocess-calls oracle per artifact. **2026-06-21:** opamp/comparator/switch/charge_pump/vref **PASS** (`logs/pytest_schem_gates.txt`; parent re-run exit 0 on all five `logs/schematic_0.9_*.svg`). vref last mile: bandgap riser overrides + collinear-safe fallback (no return of `pt.x+5*pitch` when I3 conflict). |
+| **Schematic gate — all 5 categories** | DUT testbench strip (`schematic_dut.py`); floorplans for switch/charge_pump/vref; Dickson hand coords; vref SKY130 fallback; endpoint wire-hop fix; orphan stub repair; charge_pump CLK io-stub Y offset. |
 | **Schematic 0.9 — M4 body-slice fixed** | `n1` mirror tie no longer slices through M4's transistor body to reach its gate. Router now uses **per-net obstacle margins** (0 px to own devices for pin breakout, 10 px to others) → routes **around** M4 (`logs/schematic_opamp_m4_fix.svg`). Scorer (`find_bad_crossings`) now catches **same-net transverse slices through active bodies** (was a blind spot). Tests: connectivity **42/42**, no_tangling **7/7** (2 new), netlist_schematic **13/13**. |
 | 0.7 connectivity + IO stubs | Verifier caught 16px gap; tests 10/10 |
 | 0.8 stub-then-fold sign-off | Parent + `dv-verifier` rerun complete: `pytest tests/test_schematic_connectivity.py -v` **14/14 pass**; `logs/schematic_0.8_*.svg` vs 0.7 confirms terminal-stub deltas (`0→21`, `0→20`) |
