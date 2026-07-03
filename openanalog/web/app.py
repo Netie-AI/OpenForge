@@ -97,7 +97,7 @@ class DesignRequest(BaseModel):
     spec: Optional[str] = None
     category: Optional[str] = None
     product_id: Optional[str] = None
-    budget: int = 200
+    budget: int = 80
     use_llm: bool = True
     use_claude: bool = False
     llm_provider: Optional[str] = None

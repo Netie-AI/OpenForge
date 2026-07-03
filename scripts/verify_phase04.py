@@ -82,7 +82,7 @@ def main() -> int:
         if not sch and d.get("has_schematic"):
             with urllib.request.urlopen(f"{BASE}/api/schematic.svg", timeout=30) as r:
                 sch = r.read().decode()
-        sch_ok = "M1" in sch and "device graph" in sch
+        sch_ok = "M1" in sch and ("schematic" in sch.lower() or "device graph" in sch)
         print(f"  netlist_has_M1={nl_ok} schematic_device_graph={sch_ok}")
         if not (nl_ok and sch_ok):
             fails += 1

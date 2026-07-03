@@ -124,7 +124,7 @@ footer{text-align:center;padding:5px;color:var(--text-dim);font-size:10px;border
 .mono{font-family:var(--mono)}
 .muted{color:var(--text-dim);font-size:11px}
 #status{font-size:11px;color:var(--text-dim)}
-.compliance-table{margin-top:6px}
+.explore-only{display:none!important}
 </style>
 </head>
 <body>
@@ -162,8 +162,8 @@ footer{text-align:center;padding:5px;color:var(--text-dim);font-size:10px;border
     <label class="field">
       <span class="lbl">Power budget</span>
       <div class="row" style="margin-top:0">
-        <input type="range" id="budget" min="40" max="400" step="20" value="200" style="flex:1" aria-valuetext="200 evaluations"/>
-        <span class="mono" id="budgetv">200</span>
+        <input type="range" id="budget" min="40" max="400" step="20" value="80" style="flex:1" aria-valuetext="80 evaluations"/>
+        <span class="mono" id="budgetv">80</span>
       </div>
     </label>
     <div class="btn-actions">
@@ -422,6 +422,20 @@ function topologyLabel(j){
   return '—';
 }
 
+async function fetchSchematicSvg(){
+  const sr=await fetch('/api/schematic.svg');
+  if(!sr.ok){
+    const err=await sr.text().catch(()=>sr.statusText);
+    throw new Error(`Schematic unavailable (${sr.status}): ${err.trim()||'empty response'}`);
+  }
+  return await sr.text();
+}
+
+function showSchematicError(msg){
+  lastSvg='';
+  $('#sch').innerHTML=`<div class="muted" style="padding:16px;color:var(--fail)">${escHtml(msg)}</div>`;
+}
+
 async function renderResult(j, svg){
   $('#emptyState').classList.add('hidden');
   $('#results').classList.remove('hidden');
@@ -472,14 +486,14 @@ async function renderResult(j, svg){
     $('#sch').innerHTML=j.schematic_svg;
   }else if(j.has_schematic){
     try{
-      const sr=await fetch('/api/schematic.svg');
-      if(sr.ok){
-        lastSvg=await sr.text();
-        $('#sch').innerHTML=lastSvg;
-      }
-    }catch(_){}
+      lastSvg=await fetchSchematicSvg();
+      $('#sch').innerHTML=lastSvg;
+    }catch(e){
+      showSchematicError(String(e));
+    }
   }else{
     lastSvg='';
+    $('#sch').innerHTML='<div class="muted" style="padding:16px">No schematic for this result.</div>';
   }
   activateTab('schematic');
 }
@@ -607,28 +621,42 @@ async function loadDrcLvs(){
   }catch(e){$('#drcNote').textContent='DRC/LVS unavailable';}
 }
 
+function updateFooter(){
+  const ver=(META.version&&META.version.git_hash)||HEALTH.version||'unknown';
+  const bd=(META.version&&META.version.build_date)||'';
+  const ng=HEALTH.ngspice_available?'ngspice ok':'no ngspice';
+  $('#footerVer').textContent=`PDK: OpenForge L1 · ${ng} · git ${ver}${bd?` · ${bd}`:''}`;
+}
+
 async function loadMeta(){
-  const [metaR, healthR]=await Promise.all([fetch('/api/meta'),fetch('/api/health')]);
-  META=await metaR.json();
-  HEALTH=await healthR.json();
-  $('#cat').innerHTML=META.categories.map(c=>`<option value="${c}">${c}</option>`).join('');
-  renderProductGrid();
-  selectProduct(activeProduct);
-  $('#provider').innerHTML=(META.providers||[]).map(p=>{
-    const sel=p.id==='lora'?' selected':'';
-    return `<option value="${p.id}"${sel} ${!p.available?'disabled':''}>${p.label}${p.available?'':' (no key)'}</option>`;
-  }).join('');
-  const pdkLabel=META.model_set_label||'OpenForge L1 — bundled level-1 MOSFET models';
-  $('#pdkStatement').textContent=pdkLabel;
-  $('#pdkBadge').textContent='OpenForge L1';
-  if(META.version){
-    const ng=HEALTH.ngspice_available?'ngspice ok':'no ngspice';
-    $('#footerVer').textContent=`PDK: OpenForge L1 · ${ng} · git ${META.version.git_hash} · ${META.version.build_date}`;
+  try{
+    const [metaR,healthR]=await Promise.all([fetch('/api/meta'),fetch('/api/health')]);
+    if(!metaR.ok) throw new Error(`/api/meta HTTP ${metaR.status}`);
+    if(!healthR.ok) throw new Error(`/api/health HTTP ${healthR.status}`);
+    META=await metaR.json();
+    HEALTH=await healthR.json();
+    $('#cat').innerHTML=META.categories.map(c=>`<option value="${c}">${c}</option>`).join('');
+    renderProductGrid();
+    selectProduct(activeProduct);
+    $('#provider').innerHTML=(META.providers||[]).map(p=>{
+      const sel=p.id==='lora'?' selected':'';
+      return `<option value="${p.id}"${sel} ${!p.available?'disabled':''}>${p.label}${p.available?'':' (no key)'}</option>`;
+    }).join('');
+    const pdkLabel=META.model_set_label||'OpenForge L1 — bundled level-1 MOSFET models';
+    $('#pdkStatement').textContent=pdkLabel;
+    $('#pdkBadge').textContent='OpenForge L1';
+    updateFooter();
+    renderSuiteTable(META.presets||[]);
+    renderUseCases();
+    renderAchievableRanges();
+    loadDrcLvs();
+  }catch(e){
+    console.error('loadMeta failed',e);
+    $('#ptypeGrid').innerHTML=`<span style="color:var(--fail)">Failed to load — ${escHtml(String(e))}. Start server: <code>python -m openanalog serve --port 8090</code></span>`;
+    $('#useCases').textContent='Failed to load applications';
+    $('#achievableRanges').textContent='Failed to load ranges';
+    $('#footerVer').textContent=`OpenForge · startup error · ${String(e)}`;
   }
-  renderSuiteTable(META.presets||[]);
-  renderUseCases();
-  renderAchievableRanges();
-  loadDrcLvs();
 }
 
 $('#budget').oninput=e=>{$('#budgetv').textContent=e.target.value;$('#budget').setAttribute('aria-valuetext',e.target.value);};
@@ -658,7 +686,10 @@ const runDesign=guardClick(async()=>{
     const j=await r.json();
     if(j.error){renderError(j.error);return;}
     let svg='';
-    if(j.has_schematic){const sr=await fetch('/api/schematic.svg'); if(sr.ok) svg=await sr.text();}
+    if(j.has_schematic){
+      try{svg=await fetchSchematicSvg();}
+      catch(e){showSchematicError(String(e));}
+    }
     await renderResult(j,svg);
     $('#status').textContent='Design complete.';
   }catch(e){renderError(String(e));}

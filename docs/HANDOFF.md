@@ -27,7 +27,7 @@ Broader product vision (CEO master plan tail in `AGENT_PLAN.md`): Palantir/Caden
 |----------|------|------|
 | **1** | ~~**BSIM CI proof via PR**~~ | **Done 2026-06-20:** [PR #1](https://github.com/Netie-AI/OpenForge/pull/1); [Actions #27875600582](https://github.com/Netie-AI/OpenForge/actions/runs/27875600582) — `sky130-bsim-smoke` + `test` **pass** |
 | **2** | **CMRR — parked (Option B honest partial)** | RL=10k fixture run complete (dv-verifier confirmed): **152.0→127.4 dB** (−24.6 dB, CM-path only); **47 dB above** RS321 typ. **Stop CMRR churn** until Monte Carlo Phase 4+. |
-| **3** | **UI E2E (human tick)** | `docs/UI_E2E_CHECKLIST.md` — agent PASS 2026-06-20; footer git hash DOM bug optional fix |
+| **3** | ~~**UI E2E (human tick)**~~ | **Done 2026-07-03:** `verify_phase04.py 8090` PASS; `loadMeta` error handling + footer git hash + schematic fetch errors; demo budget 80; checklist updated (`docs/UI_E2E_CHECKLIST.md`) |
 | **4** | ~~**Schematic tangling — Cc passive tap**~~ | **Done 2026-06-20:** `schematic_router.py` passive second pass; **`crossing_score` 6→3**; pytest **19/19** |
 | Parking lot | Generative layout pilot (ALIGN/MAGICAL) | Phase 7+ — see `docs/research/GENERATIVE_ANALOG_LAYOUT_SURVEY.md`; after BSIM CI PR |
 

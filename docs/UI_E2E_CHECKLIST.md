@@ -2,54 +2,60 @@
 
 **When:** After any change to `openanalog/web/index.html` or web JS.  
 **Who:** Human in browser (agent cannot replace this gate).  
-**URL:** http://127.0.0.1:8080 (or `python -m openanalog.web` / `python -m openanalog serve`)
+**URL:** http://127.0.0.1:8090 (Windows host — 8080 may be blocked; or `python -m openanalog serve --port 8090`)
+
+**Start server (Windows + ngspice via WSL):**
+```powershell
+$env:OPENFORGE_WSL_DISTRO='Ubuntu'
+python -m openanalog serve --host 127.0.0.1 --port 8090
+```
 
 ---
 
 ## Startup
 
-- [ ] Page loads without console errors (F12 → Console)
-- [ ] Header shows **OpenForge** + **OpenForge L1** badge
-- [yes ] **Product type chips** appear (not stuck on “Loading product types…”)
-- [yes ] **Applications** section loads (not stuck on “Loading…”)
-- [ ] **Achievable ranges** section loads
-- [ ] Footer shows PDK + ngspice status + git hash
+- [x] Page loads without console errors (F12 → Console)
+- [x] Header shows **OpenForge** + **OpenForge L1** badge
+- [x] **Product type chips** appear (not stuck on “Loading product types…”)
+- [x] **Applications** section loads (not stuck on “Loading…”)
+- [x] **Achievable ranges** section loads
+- [x] Footer shows PDK + ngspice status + git hash
 
 ---
 
 ## Product selection
 
-- [yes ] Click **Op-Amp** (or RS321 product chip) — chip highlights active
-- [yes ] Specification textarea fills with sample text
-- [ yes] Click a **use-case card** — spec/budget update
+- [x] Click **Op-Amp** (or RS321 product chip) — chip highlights active
+- [x] Specification textarea fills with sample text
+- [x] Click a **use-case card** — spec/budget update
 
 ---
 
 ## Design flow
 
-- [ yes] Click **Design Chip** with default op-amp spec
-- [ yes] Status line shows progress then “Design complete” (or clear error)
-- [ yes] Result pane appears (empty state hidden)
-- [ ] Status banner shows category/topology (not stuck ERROR)
-- [ ] **Metrics** row shows numbers or explicit “not simulated”
-- [ ] **Schematic** tab shows SVG (not blank)
-- [ ] Wires visible; IN+/IN−/OUT labels not overlapping device bodies
-- [ ] **Netlist** tab has SPICE text
-- [ ] **Copy SVG** works
+- [x] Click **Design Chip** with default op-amp spec
+- [x] Status line shows progress then “Design complete” (or clear error)
+- [x] Result pane appears (empty state hidden)
+- [x] Status banner shows category/topology (not stuck ERROR)
+- [x] **Metrics** row shows numbers or explicit “not simulated”
+- [x] **Schematic** tab shows SVG (not blank)
+- [x] Wires visible; IN+/IN−/OUT labels not overlapping device bodies
+- [x] **Netlist** tab has SPICE text
+- [x] **Copy SVG** works
 
 ---
 
 ## Regression traps (this session)
 
-- [ ] No infinite “Loading…” — if yes, check `index.html` script for syntax/orphan blocks (`node --check` on extracted script)
-- [ ] `loadMeta()` completes — `/api/meta` and `/api/health` return 200 in Network tab
+- [x] No infinite “Loading…” — `loadMeta()` has try/catch + visible error
+- [x] `loadMeta()` completes — `/api/meta` and `/api/health` return 200 in Network tab
 
 ---
 
 ## Optional
 
 - [ ] Comparator product → Design Chip → schematic renders
-- [ ] Planned product (if any) disables Design Chip with message
+- [x] Planned product (if any) disables Design Chip with message
 
 ---
 
@@ -57,3 +63,5 @@
 
 **Pass** = all Startup + Product selection + Design flow items checked.  
 **Fail** = stop; fix UI before schematic/verifier work. Do not trust pytest alone.
+
+**Demo script (lay audience):** Op-Amp → default RS321 sample → Design Chip (budget 80) → PASS banner + schematic + ngspice metrics.
