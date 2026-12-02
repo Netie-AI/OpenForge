@@ -1,0 +1,46 @@
+{
+  "level": "L4_charge_pump",
+  "topology": "dickson_charge_pump",
+  "category": "charge_pump",
+  "netlist": "* OpenForge bootstrapped NMOS Dickson (2 stages, 2-phase)\n* openforge bundled models\n.model nmos_ana nmos (level=1 vto=0.7 kp=120u gamma=0.45 phi=0.8 lambda=0.02\n+ tox=1e-8 cgso=2e-10 cgdo=2e-10 cj=1e-4 cjsw=5e-10)\n.model pmos_ana pmos (level=1 vto=-0.7 kp=40u gamma=0.45 phi=0.8 lambda=0.03\n+ tox=1e-8 cgso=2e-10 cgdo=2e-10 cj=1e-4 cjsw=5e-10)\n\nVsup vdd 0 5.0\nVclk1 clk1 0 pulse(0 5.0 0 1n 1n 1.3665558490242169e-06 2.7331116980484338e-06)\nVclk2 clk2 0 pulse(0 5.0 1.3665558490242169e-06 1n 1n 1.3665558490242169e-06 2.7331116980484338e-06)\n.model Dmod D (IS=1e-14 N=1)\nCboot0 gn0 clk2 1.2975676939697504e-07\nDboot0 vdd gn0 Dmod\nCboot1 gn1 clk1 1.2975676939697504e-07\nDboot1 n1 gn1 Dmod\nMn0 n1 gn0 vdd vdd nmos_ana W=175.15505037156697u L=0.5u\nMn1 n2 gn1 n1 n1 nmos_ana W=175.15505037156697u L=0.5u\nCfly1 vdd n1 1.1130484889885612e-07\nCfly2 n1 n2 1.1130484889885612e-07\nCout n2 0 2.2260969779771225e-07\nRload n2 0 100000.00000000001\n.end\n",
+  "pin_graph": {
+    "gn0": [
+      "CBOOT0.p",
+      "DBOOT0.n",
+      "MN0.g"
+    ],
+    "clk2": [
+      "CBOOT0.n"
+    ],
+    "vdd": [
+      "CFLY1.p",
+      "DBOOT0.p",
+      "MN0.s"
+    ],
+    "gn1": [
+      "CBOOT1.p",
+      "DBOOT1.n",
+      "MN1.g"
+    ],
+    "clk1": [
+      "CBOOT1.n"
+    ],
+    "n1": [
+      "CFLY1.n",
+      "CFLY2.p",
+      "DBOOT1.p",
+      "MN0.d",
+      "MN1.s"
+    ],
+    "n2": [
+      "CFLY2.n",
+      "COUT.p",
+      "MN1.d"
+    ]
+  },
+  "roundtrip_pass": true,
+  "ned": 0.0,
+  "svg": "data\\curriculum\\schematic_v1\\svg\\L4_charge_pump.svg",
+  "corpus": "diagnostic_curriculum",
+  "fitness_eligible": false
+}

@@ -1,0 +1,67 @@
+{
+  "level": "L5_vref",
+  "topology": "sky130_bandgap",
+  "category": "vref",
+  "netlist": "* vref deferred on bundled models: requires SKY130 parasitic BJTs. Set OPENFORGE_MODEL_SET=sky130 to enable bandgap reference.\n.end\n",
+  "pin_graph": {
+    "vdd": [
+      "IREF_AMP.p",
+      "MEA3.s",
+      "MEA4.s",
+      "MP1.s",
+      "MP2.s",
+      "MP3.s"
+    ],
+    "nb_amp": [
+      "IREF_AMP.n",
+      "MEA5.g",
+      "MEA8.d",
+      "MEA8.g"
+    ],
+    "amp_tail": [
+      "MEA1.s",
+      "MEA2.s",
+      "MEA5.d"
+    ],
+    "amp_n1": [
+      "MEA1.d",
+      "MEA3.d",
+      "MEA3.g",
+      "MEA4.g"
+    ],
+    "ra1": [
+      "MEA1.g",
+      "MP2.d",
+      "RPTAT.p"
+    ],
+    "net2": [
+      "MEA2.d",
+      "MEA4.d",
+      "MP1.g",
+      "MP2.g",
+      "MP3.g"
+    ],
+    "qp1": [
+      "MEA2.g",
+      "MP1.d",
+      "Q1.e"
+    ],
+    "vref": [
+      "MP3.d",
+      "RSCALE.p"
+    ],
+    "qp2": [
+      "Q2.e",
+      "RPTAT.n"
+    ],
+    "qp3": [
+      "Q3.e",
+      "RSCALE.n"
+    ]
+  },
+  "roundtrip_pass": true,
+  "ned": 0.0,
+  "svg": "data\\curriculum\\schematic_v1\\svg\\L5_vref.svg",
+  "corpus": "diagnostic_curriculum",
+  "fitness_eligible": false
+}

@@ -339,6 +339,10 @@ def _verify_render_geometry(placed: list[PlacedDevice]) -> list[str]:
             nl = node.lower()
             if nl in {"0", "vdd", "vdd3"}:
                 continue
+            # External IO nets (clk/phi/sig/out/…) are terminated by IO stubs at the
+            # pin, not by a multi-pin routed backbone — skip named-net tap requirement.
+            if _is_external_io_net(nl):
+                continue
             stub = terminal_stub(pd.dev, pd.origin, node, mirror=pd.mirror, pin=pin, terminal=pt)
             sx, sy = stub.stub_end.x, stub.stub_end.y
             attached = any(
@@ -609,6 +613,8 @@ def verify_schematic_connectivity(
     errors.extend(_false_junction_at_crossings(segments, tmap, junctions))
     errors.extend(_verify_io_stubs(placed, segments))
     errors.extend(_verify_render_geometry(placed))
+    # Window B: collinear cross-net track overlap is a hard connectivity fail.
+    errors.extend(collinear_net_overlap_errors(devices, result))
 
     return errors
 

@@ -1,0 +1,20 @@
+{
+  "model": "curriculum-self",
+  "prompt_id": "",
+  "source_netlist": "data\\curriculum\\schematic_v1\\L3_opamp.json",
+  "fitness_eligible": false,
+  "report": {
+    "category": "opamp",
+    "topology": "two_stage_miller_opamp",
+    "ned": 0.0,
+    "missing": [],
+    "extra": [],
+    "connectivity_errors": [],
+    "svg_bytes": 10141,
+    "dut_devices": 12,
+    "net_count": 8,
+    "pin_count": 25,
+    "view": "device",
+    "pass": true
+  }
+}

@@ -15,6 +15,12 @@ def _uid() -> str:
 
 
 def emit_kicad_sch(result: dict[str, Any]) -> str:
+    """Emit block-level KiCad schematic (LM358-style symbol).
+
+    This is the **block** view export — not device-level transistor placement.
+    Device-level KiCad remains deferred (Phase 6). Hierarchy motif tags are
+    recorded in title-block comments when available.
+    """
     eda = result.get("eda") or {}
     design_id = eda.get("design_id", "OF_design")
     sym = eda.get("kicad_symbol", "Amplifier_Operational:LM358")
@@ -22,6 +28,15 @@ def emit_kicad_sch(result: dict[str, Any]) -> str:
     category = result.get("category", "opamp")
     part = result.get("spec", {}).get("part", "design")
     supply = result.get("supply_V", 5.0)
+    try:
+        from openanalog.eda.hierarchy import charge_pump_taxonomy, infer_hierarchy_from_result
+
+        match = infer_hierarchy_from_result(result)
+        hier_note = match.taxonomy if match else ""
+        if category == "charge_pump":
+            hier_note = charge_pump_taxonomy(result)
+    except Exception:
+        hier_note = ""
 
     return f"""(kicad_sch (version 20250114) (generator openforge)
 
@@ -35,6 +50,7 @@ def emit_kicad_sch(result: dict[str, Any]) -> str:
     (comment 1 "{part}")
     (comment 2 "VS={supply}V")
     (comment 3 "{result.get('topology','')}")
+    (comment 4 "export=block_view {hier_note}")
   )
 
   (lib_symbols

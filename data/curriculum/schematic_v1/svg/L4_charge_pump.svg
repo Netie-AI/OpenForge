@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 490" width="600" height="490">
+<style>
+  .signal-wire{stroke:#5ad1c9;stroke-width:1.5;fill:none}
+  .signal-wire.rail{stroke-width:2}
+  .dim{font:9px ui-monospace,monospace}
+  .title{font:bold 13px sans-serif}
+  .rail-label{font:bold 11px sans-serif}
+  .mono{font:10px ui-monospace,monospace}
+</style>
+<text x="20" y="22" class="title" fill="#5ad1c9">dickson_charge_pump · schematic</text>
+<g transform="translate(80, 340) scale(-1, 1)">
+<line x1="4" y1="20" x2="14" y2="20" stroke="#5ad1c9" stroke-width="1.5"/>
+<line x1="18" y1="14" x2="18" y2="26" stroke="#5ad1c9" stroke-width="1.5"/>
+<line x1="22" y1="14" x2="22" y2="26" stroke="#5ad1c9" stroke-width="1.5"/>
+<line x1="26" y1="20" x2="36" y2="20" stroke="#5ad1c9" stroke-width="1.5"/>
+</g>
+<text x="42" y="392" class="mono" fill="#d6deeb">Cboot0</text>
+<g transform="translate(140, 340)">
+<line x1="4" y1="20" x2="12" y2="20" stroke="#5ad1c9" stroke-width="1.5"/>
+<polygon points="14,14 14,26 26,20" fill="#5ad1c9"/>
+<line x1="26" y1="20" x2="36" y2="20" stroke="#5ad1c9" stroke-width="1.5"/>
+</g>
+<text x="142" y="392" class="mono" fill="#d6deeb">Dboot0</text>
+<g transform="translate(300, 340) scale(-1, 1)">
+<line x1="4" y1="20" x2="14" y2="20" stroke="#5ad1c9" stroke-width="1.5"/>
+<line x1="18" y1="14" x2="18" y2="26" stroke="#5ad1c9" stroke-width="1.5"/>
+<line x1="22" y1="14" x2="22" y2="26" stroke="#5ad1c9" stroke-width="1.5"/>
+<line x1="26" y1="20" x2="36" y2="20" stroke="#5ad1c9" stroke-width="1.5"/>
+</g>
+<text x="262" y="392" class="mono" fill="#d6deeb">Cboot1</text>
+<g transform="translate(360, 340)">
+<line x1="4" y1="20" x2="12" y2="20" stroke="#5ad1c9" stroke-width="1.5"/>
+<polygon points="14,14 14,26 26,20" fill="#5ad1c9"/>
+<line x1="26" y1="20" x2="36" y2="20" stroke="#5ad1c9" stroke-width="1.5"/>
+</g>
+<text x="362" y="392" class="mono" fill="#d6deeb">Dboot1</text>
+<g transform="translate(80, 240)">
+<line x1="6" y1="10" x2="6" y2="38" stroke="#7aa2ff" stroke-width="1.5"/>
+<line x1="16" y1="10" x2="16" y2="38" stroke="#7aa2ff" stroke-width="1.5"/>
+<line x1="16" y1="10" x2="32" y2="10" stroke="#7aa2ff" stroke-width="1.5"/>
+<line x1="16" y1="38" x2="32" y2="38" stroke="#7aa2ff" stroke-width="1.5"/>
+<polygon points="22,10 28,7 28,13" fill="#7aa2ff"/>
+</g>
+<text x="89" y="300" class="mono" fill="#d6deeb">Mn0</text>
+<g transform="translate(300, 240)">
+<line x1="6" y1="10" x2="6" y2="38" stroke="#7aa2ff" stroke-width="1.5"/>
+<line x1="16" y1="10" x2="16" y2="38" stroke="#7aa2ff" stroke-width="1.5"/>
+<line x1="16" y1="10" x2="32" y2="10" stroke="#7aa2ff" stroke-width="1.5"/>
+<line x1="16" y1="38" x2="32" y2="38" stroke="#7aa2ff" stroke-width="1.5"/>
+<polygon points="22,38 28,35 28,41" fill="#7aa2ff"/>
+</g>
+<text x="309" y="300" class="mono" fill="#d6deeb">Mn1</text>
+<g transform="translate(80, 120)">
+<line x1="4" y1="20" x2="14" y2="20" stroke="#5ad1c9" stroke-width="1.5"/>
+<line x1="18" y1="14" x2="18" y2="26" stroke="#5ad1c9" stroke-width="1.5"/>
+<line x1="22" y1="14" x2="22" y2="26" stroke="#5ad1c9" stroke-width="1.5"/>
+<line x1="26" y1="20" x2="36" y2="20" stroke="#5ad1c9" stroke-width="1.5"/>
+</g>
+<text x="85" y="172" class="mono" fill="#d6deeb">Cfly1</text>
+<g transform="translate(300, 120)">
+<line x1="4" y1="20" x2="14" y2="20" stroke="#5ad1c9" stroke-width="1.5"/>
+<line x1="18" y1="14" x2="18" y2="26" stroke="#5ad1c9" stroke-width="1.5"/>
+<line x1="22" y1="14" x2="22" y2="26" stroke="#5ad1c9" stroke-width="1.5"/>
+<line x1="26" y1="20" x2="36" y2="20" stroke="#5ad1c9" stroke-width="1.5"/>
+</g>
+<text x="305" y="172" class="mono" fill="#d6deeb">Cfly2</text>
+<g transform="translate(480, 120)">
+<line x1="4" y1="20" x2="14" y2="20" stroke="#5ad1c9" stroke-width="1.5"/>
+<line x1="18" y1="14" x2="18" y2="26" stroke="#5ad1c9" stroke-width="1.5"/>
+<line x1="22" y1="14" x2="22" y2="26" stroke="#5ad1c9" stroke-width="1.5"/>
+<line x1="26" y1="20" x2="36" y2="20" stroke="#5ad1c9" stroke-width="1.5"/>
+</g>
+<text x="488" y="172" class="mono" fill="#d6deeb">Cout</text>
+<line x1="76" y1="360" x2="86" y2="360" class="signal-wire terminal-stub"/>
+<line x1="176" y1="360" x2="186" y2="360" class="signal-wire terminal-stub"/>
+<line x1="86" y1="264" x2="76" y2="264" class="signal-wire terminal-stub"/>
+<line x1="86" y1="360" x2="86" y2="340" class="signal-wire"/>
+<line x1="86" y1="340" x2="186" y2="340" class="signal-wire"/>
+<line x1="186" y1="340" x2="186" y2="360" class="signal-wire"/>
+<line x1="86" y1="360" x2="80" y2="360" class="signal-wire"/>
+<line x1="80" y1="360" x2="80" y2="264" class="signal-wire"/>
+<line x1="80" y1="264" x2="76" y2="264" class="signal-wire"/>
+<line x1="44" y1="360" x2="34" y2="360" class="signal-wire terminal-stub"/>
+<line x1="296" y1="360" x2="306" y2="360" class="signal-wire terminal-stub"/>
+<line x1="396" y1="360" x2="406" y2="360" class="signal-wire terminal-stub"/>
+<line x1="306" y1="264" x2="296" y2="264" class="signal-wire terminal-stub"/>
+<line x1="306" y1="360" x2="306" y2="340" class="signal-wire"/>
+<line x1="306" y1="340" x2="406" y2="340" class="signal-wire"/>
+<line x1="406" y1="340" x2="406" y2="360" class="signal-wire"/>
+<line x1="306" y1="360" x2="300" y2="360" class="signal-wire"/>
+<line x1="300" y1="360" x2="300" y2="264" class="signal-wire"/>
+<line x1="300" y1="264" x2="296" y2="264" class="signal-wire"/>
+<line x1="264" y1="360" x2="254" y2="360" class="signal-wire terminal-stub"/>
+<line x1="364" y1="360" x2="354" y2="360" class="signal-wire terminal-stub"/>
+<line x1="112" y1="278" x2="112" y2="288" class="signal-wire terminal-stub"/>
+<line x1="332" y1="278" x2="332" y2="288" class="signal-wire terminal-stub"/>
+<line x1="116" y1="140" x2="126" y2="140" class="signal-wire terminal-stub"/>
+<line x1="304" y1="140" x2="294" y2="140" class="signal-wire terminal-stub"/>
+<line x1="354" y1="360" x2="332" y2="360" class="signal-wire"/>
+<line x1="332" y1="288" x2="332" y2="336" class="signal-wire"/>
+<path d="M 332 336 A 4 4 0 0 1 332 344" class="signal-wire wire-hop"/>
+<line x1="332" y1="344" x2="332" y2="360" class="signal-wire"/>
+<line x1="294" y1="288" x2="296" y2="288" class="signal-wire"/>
+<path d="M 296 288 A 4 4 0 0 1 304 288" class="signal-wire wire-hop"/>
+<line x1="304" y1="288" x2="332" y2="288" class="signal-wire"/>
+<line x1="294" y1="288" x2="294" y2="140" class="signal-wire"/>
+<line x1="294" y1="140" x2="126" y2="140" class="signal-wire"/>
+<line x1="126" y1="140" x2="126" y2="288" class="signal-wire"/>
+<line x1="126" y1="288" x2="112" y2="288" class="signal-wire"/>
+<line x1="332" y1="250" x2="332" y2="240" class="signal-wire terminal-stub"/>
+<line x1="336" y1="140" x2="346" y2="140" class="signal-wire terminal-stub"/>
+<line x1="484" y1="140" x2="474" y2="140" class="signal-wire terminal-stub"/>
+<line x1="332" y1="240" x2="346" y2="240" class="signal-wire"/>
+<line x1="346" y1="240" x2="346" y2="140" class="signal-wire"/>
+<line x1="346" y1="140" x2="474" y2="140" class="signal-wire"/>
+<line x1="40" y1="50" x2="560" y2="50" class="signal-wire rail"/>
+<text x="40" y="42" class="rail-label" fill="#5ad1c9">VDD</text>
+<line x1="144" y1="360" x2="144" y2="50" class="signal-wire"/>
+<line x1="112" y1="250" x2="124" y2="250" class="signal-wire"/>
+<line x1="124" y1="250" x2="124" y2="50" class="signal-wire"/>
+<line x1="84" y1="140" x2="84" y2="50" class="signal-wire"/>
+<line x1="40" y1="450" x2="560" y2="450" class="signal-wire rail"/>
+<text x="40" y="466" class="dim" fill="#8a97ad">GND</text>
+<line x1="516" y1="140" x2="516" y2="450" class="signal-wire"/>
+<text x="540" y="254" class="dim" fill="#8a97ad">OUT</text>
+<line x1="530" y1="250" x2="332" y2="250" class="signal-wire io-stub"/>
+<text x="44" y="302" class="dim" fill="#8a97ad">CLK1</text>
+<line x1="50" y1="310" x2="264" y2="310" class="signal-wire io-stub"/>
+<line x1="264" y1="310" x2="264" y2="360" class="signal-wire io-stub"/>
+<text x="524" y="272" class="dim" fill="#8a97ad">CLK2</text>
+<line x1="530" y1="280" x2="44" y2="280" class="signal-wire io-stub"/>
+<line x1="44" y1="280" x2="44" y2="360" class="signal-wire io-stub"/>
+<circle cx="126" cy="140" r="3" fill="#5ad1c9"/>
+<circle cx="300" cy="264" r="3" fill="#5ad1c9"/>
+<circle cx="300" cy="360" r="3" fill="#5ad1c9"/>
+<circle cx="80" cy="264" r="3" fill="#5ad1c9"/>
+<circle cx="80" cy="360" r="3" fill="#5ad1c9"/>
+<circle cx="86" cy="360" r="3" fill="#5ad1c9"/>
+<circle cx="306" cy="360" r="3" fill="#5ad1c9"/>
+<circle cx="346" cy="140" r="3" fill="#5ad1c9"/>
+<circle cx="332" cy="288" r="3" fill="#5ad1c9"/>
+<circle cx="294" cy="140" r="3" fill="#5ad1c9"/>
+<text x="20" y="472" fill="#3fd17a" font-weight="bold" font-size="11px" font-family="sans-serif">PASS</text></svg>

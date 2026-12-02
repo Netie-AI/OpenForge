@@ -132,6 +132,8 @@ Functional equivalent of “Gym / RL reward”: **`score_design` + `meets_all` +
 | Schematic aesthetic regression test | Structural check beyond 0.7 connectivity | stub-then-fold |
 | KiCad export polish | Footprint/symbol consistency | low priority |
 | DRC/LVS **prediction** UI | Needs layout layer first | Phase 7+ |
+| Vision diagnostic curriculum + round-trip oracle | **Allowed** (`scripts/build_schematic_curriculum.py`, `verify_schematic_roundtrip.py`); score VLMs via `score_vlm_netlist_proposal.py` | round-trip gate green |
+| Vision OCR → netlist → **fitness=1 / winners.jsonl** | **Still never** — diagnostic curriculum only | — |
 
 ### Explicitly deferred by owner request (2026-06-21)
 

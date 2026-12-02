@@ -1,7 +1,7 @@
 # OpenForge — Session Handoff
 
-**Updated:** 2026-06-21 (schematic gate: SVG oracle `scripts/verify_schematic_render.py` — all 5 categories PASS on emitted SVGs)  
-**HEAD (local):** uncommitted WIP on `feat/schematic-orthogonal-router` atop `b45ed59`
+**Updated:** 2026-07-18 (schematic binary round-trip oracle + hierarchy block view + Window B; curriculum diagnostic)  
+**HEAD (local):** uncommitted WIP on schematic round-trip stream
 
 **Structural log:** `docs/semicon-log.md` entries 2–6 — vref Option B locked; CMRR bench landed but requires normalization/fixture follow-up before acceptance.
 
@@ -25,10 +25,11 @@ Broader product vision (CEO master plan tail in `AGENT_PLAN.md`): Palantir/Caden
 
 | Priority | Task | Gate |
 |----------|------|------|
-| **1** | ~~**BSIM CI proof via PR**~~ | **Done 2026-06-20:** [PR #1](https://github.com/Netie-AI/OpenForge/pull/1); [Actions #27875600582](https://github.com/Netie-AI/OpenForge/actions/runs/27875600582) — `sky130-bsim-smoke` + `test` **pass** |
+| **1** | ~~**Schematic binary round-trip oracle**~~ | **Done 2026-07-18:** device+block 5/5 PASS (`logs/verify_schematic_roundtrip.txt`, `logs/roundtrip_report.json`); SVG oracle PASS on roundtrip SVGs; pytest roundtrip+hierarchy **14/14**; curriculum `data/curriculum/schematic_v1/` (fitness_eligible=false) |
 | **2** | **CMRR — parked (Option B honest partial)** | RL=10k fixture run complete (dv-verifier confirmed): **152.0→127.4 dB** (−24.6 dB, CM-path only); **47 dB above** RS321 typ. **Stop CMRR churn** until Monte Carlo Phase 4+. |
 | **3** | ~~**UI E2E (human tick)**~~ | **Done 2026-07-03:** `verify_phase04.py 8090` PASS; `loadMeta` error handling + footer git hash + schematic fetch errors; demo budget 80; checklist updated (`docs/UI_E2E_CHECKLIST.md`) |
 | **4** | ~~**Schematic tangling — Cc passive tap**~~ | **Done 2026-06-20:** `schematic_router.py` passive second pass; **`crossing_score` 6→3**; pytest **19/19** |
+| **5** | ~~**BSIM CI proof via PR**~~ | **Done 2026-06-20:** [PR #1](https://github.com/Netie-AI/OpenForge/pull/1); [Actions #27875600582](https://github.com/Netie-AI/OpenForge/actions/runs/27875600582) — `sky130-bsim-smoke` + `test` **pass** |
 | Parking lot | Generative layout pilot (ALIGN/MAGICAL) | Phase 7+ — see `docs/research/GENERATIVE_ANALOG_LAYOUT_SURVEY.md`; after BSIM CI PR |
 
 **Do NOT start:** Phase 4/5, LoRA, cross-repo Cursor brain, layout/DRC/LVS, PLL/SerDes/standard-cells/high-speed IO (`PARKING_LOT.md` § out of scope).
@@ -53,6 +54,7 @@ Broader product vision (CEO master plan tail in `AGENT_PLAN.md`): Palantir/Caden
 
 | Item | Notes |
 |------|-------|
+| **Schematic binary round-trip + hierarchy** | `openanalog/eda/schematic_roundtrip.py`, `hierarchy.py`; `scripts/verify_schematic_roundtrip.py`; Window B collinear-in-connectivity + route-channel margin + readability objective; switch OUT io-stub + Cboot clk IO-net skip; curriculum + VLM scorecard (no fitness corpus). Evidence: `docs/research/testbench_learnings/schematic_roundtrip_2026-07-18.md` |
 | **Schematic gate — SVG oracle (canonical)** | `scripts/verify_schematic_render.py` parses **emitted SVG**, not in-memory graph. Five-category trace subprocess-calls oracle per artifact. **2026-06-21:** opamp/comparator/switch/charge_pump/vref **PASS** (`logs/pytest_schem_gates.txt`; parent re-run exit 0 on all five `logs/schematic_0.9_*.svg`). vref last mile: bandgap riser overrides + collinear-safe fallback (no return of `pt.x+5*pitch` when I3 conflict). |
 | **Schematic gate — all 5 categories** | DUT testbench strip (`schematic_dut.py`); floorplans for switch/charge_pump/vref; Dickson hand coords; vref SKY130 fallback; endpoint wire-hop fix; orphan stub repair; charge_pump CLK io-stub Y offset. |
 | **Schematic 0.9 — M4 body-slice fixed** | `n1` mirror tie no longer slices through M4's transistor body to reach its gate. Router now uses **per-net obstacle margins** (0 px to own devices for pin breakout, 10 px to others) → routes **around** M4 (`logs/schematic_opamp_m4_fix.svg`). Scorer (`find_bad_crossings`) now catches **same-net transverse slices through active bodies** (was a blind spot). Tests: connectivity **42/42**, no_tangling **7/7** (2 new), netlist_schematic **13/13**. |

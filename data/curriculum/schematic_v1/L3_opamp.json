@@ -1,0 +1,59 @@
+{
+  "level": "L3_opamp",
+  "topology": "two_stage_miller_opamp",
+  "category": "opamp",
+  "netlist": "* OpenForge two-stage Miller op-amp\n* openforge bundled models\n.model nmos_ana nmos (level=1 vto=0.7 kp=120u gamma=0.45 phi=0.8 lambda=0.02\n+ tox=1e-8 cgso=2e-10 cgdo=2e-10 cj=1e-4 cjsw=5e-10)\n.model pmos_ana pmos (level=1 vto=-0.7 kp=40u gamma=0.45 phi=0.8 lambda=0.03\n+ tox=1e-8 cgso=2e-10 cgdo=2e-10 cj=1e-4 cjsw=5e-10)\n.param VDD=5.0\n.param VCM=2.5\n.param CLOAD=1e-11\n.param W1=7.42590084057973u L1=1.8775989023226989u\n.param W3=1.1287265980345036u L3=1.0u\n.param W5=2.3897747899498336u L5=1.0u\n.param W6=62.67366060567929u L6=1.0962221889948844u\n.param W7=112.01765183769957u L7=1.0u\n.param Wb=11.824419305402278u Lb=1.0u\n.param IREF=2.0207245255465928e-05\n.param CC=1.1150922480457019e-11\n\nVSUP vdd 0 {VDD}\nIref vdd nb {IREF}\nM8 nb nb 0 0 nmos_ana W={Wb} L={Lb}\nM5 tail nb 0 0 nmos_ana W={W5} L={L5}\nM7 vout nb 0 0 nmos_ana W={W7} L={L7}\nM1 n1 vinp tail 0 nmos_ana W={W1} L={L1}\nM2 nout1 vinn tail 0 nmos_ana W={W1} L={L1}\nM3 n1 n1 vdd vdd pmos_ana W={W3} L={L3}\nM4 nout1 n1 vdd vdd pmos_ana W={W3} L={L3}\nM6 vout nout1 vdd vdd pmos_ana W={W6} L={L6}\nCc vout nout1 {CC}\nCL vout 0 {CLOAD}\n\nVcm vinn 0 {VCM}\nVac sigin 0 dc {VCM} ac 1\nLfb vout vinp 1T\nCin vinp sigin 1T\n.end\n",
+  "pin_graph": {
+    "vdd": [
+      "IREF.p",
+      "M3.s",
+      "M4.s",
+      "M6.s"
+    ],
+    "nb": [
+      "IREF.n",
+      "M5.g",
+      "M7.g",
+      "M8.d",
+      "M8.g"
+    ],
+    "tail": [
+      "M1.s",
+      "M2.s",
+      "M5.d"
+    ],
+    "vout": [
+      "CC.p",
+      "CL.p",
+      "M6.d",
+      "M7.d"
+    ],
+    "n1": [
+      "M1.d",
+      "M3.d",
+      "M3.g",
+      "M4.g"
+    ],
+    "vinp": [
+      "CIN.p",
+      "M1.g"
+    ],
+    "nout1": [
+      "CC.n",
+      "M2.d",
+      "M4.d",
+      "M6.g"
+    ],
+    "vinn": [
+      "M2.g"
+    ],
+    "sigin": [
+      "CIN.n"
+    ]
+  },
+  "roundtrip_pass": true,
+  "ned": 0.0,
+  "svg": "data\\curriculum\\schematic_v1\\svg\\L3_opamp.svg",
+  "corpus": "diagnostic_curriculum",
+  "fitness_eligible": false
+}
