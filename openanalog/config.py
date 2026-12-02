@@ -105,14 +105,24 @@ def _wsl_has_ngspice(distro: str) -> bool:
         return False
 
 
+def _vendor_ngspice_win() -> Path | None:
+    """Bundled Windows ngspice under vendor/ngspice/Spice64/bin (console preferred)."""
+    base = ROOT / "vendor" / "ngspice" / "Spice64" / "bin"
+    for name in ("ngspice_con.exe", "ngspice.exe"):
+        p = base / name
+        if p.exists():
+            return p
+    return None
+
+
 def resolve_ngspice_cmd() -> list[str] | None:
     """
     Resolve an ngspice executable appropriate for the current environment.
 
     Master-plan rules:
     - WSL: /usr/bin/ngspice
-    - Windows native: C:/msys64/mingw64/bin/ngspice.exe (if installed)
-    - Windows + WSL: wsl -d Ubuntu -e /usr/bin/ngspice when MSYS ngspice is absent
+    - Windows native: vendor/ngspice, then C:/msys64/mingw64/bin/ngspice.exe
+    - Windows + WSL: wsl -d Ubuntu -e /usr/bin/ngspice when native ngspice is absent
     - Linux: `which ngspice`
     - Override: NGSPICE_CMD env (space-separated argv prefix)
     """
@@ -124,6 +134,9 @@ def resolve_ngspice_cmd() -> list[str] | None:
         p = Path("/usr/bin/ngspice")
         return [str(p)] if p.exists() else None
     if sys == "windows":
+        vendor = _vendor_ngspice_win()
+        if vendor is not None:
+            return [str(vendor)]
         p = Path("C:/msys64/mingw64/bin/ngspice.exe")
         if p.exists():
             return [str(p)]

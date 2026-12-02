@@ -98,7 +98,7 @@ class DesignRequest(BaseModel):
     category: Optional[str] = None
     product_id: Optional[str] = None
     budget: int = 200
-    use_llm: bool = True
+    use_llm: bool = False  # pure ngspice simulation by default; opt-in for LLM parse
     use_claude: bool = False
     llm_provider: Optional[str] = None
     llm_model: Optional[str] = None
