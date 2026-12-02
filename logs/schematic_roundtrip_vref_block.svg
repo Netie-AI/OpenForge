@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 200" width="420" height="200">
+<style>
+  .wire{stroke:#5ad1c9;stroke-width:2;fill:none}
+  .box{fill:#121722;stroke:#1e2636;stroke-width:1.5}
+  .dev{fill:#0e131c;stroke:#7aa2ff;stroke-width:1.5}
+  .lbl{fill:#d6deeb;font:12px ui-monospace,monospace}
+  .dim{fill:#8a97ad;font:10px ui-monospace,monospace}
+  .title{fill:#5ad1c9;font:bold 14px sans-serif}
+</style>
+<text x="20" y="24" class="title">VRef · sky130_bandgap</text>
+
+<rect x="140" y="90" width="120" height="60" rx="6" class="box"/>
+<text x="165" y="125" class="lbl">BANDGAP</text>
+<line x1="40" y1="120" x2="140" y2="120" class="wire"/>
+<text x="10" y="124" class="dim">VDD</text>
+<line x1="260" y1="120" x2="360" y2="120" class="wire"/>
+<text x="370" y="124" class="dim">VREF</text>
+<text x="20" y="182" fill="#ffcc66" font-weight="bold" font-size="11px" font-family="sans-serif">PARTIAL</text></svg>

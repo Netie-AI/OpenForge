@@ -1,0 +1,72 @@
+[
+  {
+    "category": "opamp",
+    "topology": "two_stage_miller_opamp",
+    "ned": 0.0,
+    "missing": [],
+    "extra": [],
+    "connectivity_errors": [],
+    "svg_bytes": 2099,
+    "dut_devices": 12,
+    "net_count": 5,
+    "pin_count": 5,
+    "view": "block",
+    "pass": true
+  },
+  {
+    "category": "comparator",
+    "topology": "diff_pair_comparator",
+    "ned": 0.0,
+    "missing": [],
+    "extra": [],
+    "connectivity_errors": [],
+    "svg_bytes": 2100,
+    "dut_devices": 9,
+    "net_count": 5,
+    "pin_count": 5,
+    "view": "block",
+    "pass": true
+  },
+  {
+    "category": "switch",
+    "topology": "cmos_transmission_gate",
+    "ned": 0.0,
+    "missing": [],
+    "extra": [],
+    "connectivity_errors": [],
+    "svg_bytes": 1428,
+    "dut_devices": 4,
+    "net_count": 5,
+    "pin_count": 5,
+    "view": "block",
+    "pass": true
+  },
+  {
+    "category": "charge_pump",
+    "topology": "dickson_charge_pump",
+    "ned": 0.0,
+    "missing": [],
+    "extra": [],
+    "connectivity_errors": [],
+    "svg_bytes": 2149,
+    "dut_devices": 9,
+    "net_count": 4,
+    "pin_count": 4,
+    "view": "block",
+    "pass": true
+  },
+  {
+    "category": "vref",
+    "topology": "sky130_bandgap",
+    "ned": 0.0,
+    "missing": [],
+    "extra": [],
+    "connectivity_errors": [],
+    "svg_bytes": 2152,
+    "dut_devices": 15,
+    "net_count": 4,
+    "pin_count": 4,
+    "view": "block",
+    "pass": true
+  }
+]

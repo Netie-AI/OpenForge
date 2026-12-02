@@ -1,0 +1,47 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.1.0, pluggy-1.6.0 -- C:\Users\oojia\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\oojia\OpenForge
+configfile: pyproject.toml
+plugins: anyio-4.9.0
+collecting ... collected 42 items
+
+tests/test_schematic_connectivity.py::test_terminal_to_wire_match[two_stage_miller_opamp] PASSED [  2%]
+tests/test_schematic_connectivity.py::test_no_connectivity_violations[two_stage_miller_opamp] PASSED [  4%]
+tests/test_schematic_connectivity.py::test_mirrored_device_anchors_match_svg_transform[two_stage_miller_opamp] PASSED [  7%]
+tests/test_schematic_connectivity.py::test_io_stubs_reach_terminals[two_stage_miller_opamp] PASSED [  9%]
+tests/test_schematic_connectivity.py::test_netlist_pins_match_terminal_map[two_stage_miller_opamp] PASSED [ 11%]
+tests/test_schematic_connectivity.py::test_terminal_stub_collinear[two_stage_miller_opamp] PASSED [ 14%]
+tests/test_schematic_connectivity.py::test_terminal_stub_check_fails_on_legacy_router[two_stage_miller_opamp] PASSED [ 16%]
+tests/test_schematic_connectivity.py::test_terminal_to_wire_match[diff_pair_comparator] PASSED [ 19%]
+tests/test_schematic_connectivity.py::test_no_connectivity_violations[diff_pair_comparator] PASSED [ 21%]
+tests/test_schematic_connectivity.py::test_mirrored_device_anchors_match_svg_transform[diff_pair_comparator] PASSED [ 23%]
+tests/test_schematic_connectivity.py::test_io_stubs_reach_terminals[diff_pair_comparator] PASSED [ 26%]
+tests/test_schematic_connectivity.py::test_netlist_pins_match_terminal_map[diff_pair_comparator] PASSED [ 28%]
+tests/test_schematic_connectivity.py::test_terminal_stub_collinear[diff_pair_comparator] PASSED [ 30%]
+tests/test_schematic_connectivity.py::test_terminal_stub_check_fails_on_legacy_router[diff_pair_comparator] PASSED [ 33%]
+tests/test_schematic_connectivity.py::test_all_device_terminals_attached[opamp] PASSED [ 35%]
+tests/test_schematic_connectivity.py::test_all_device_terminals_attached[comparator] PASSED [ 38%]
+tests/test_schematic_connectivity.py::test_all_device_terminals_attached[switch] PASSED [ 40%]
+tests/test_schematic_connectivity.py::test_all_device_terminals_attached[charge_pump] PASSED [ 42%]
+tests/test_schematic_connectivity.py::test_all_device_terminals_attached[vref] PASSED [ 45%]
+tests/test_schematic_connectivity.py::test_multiterminal_nets_have_junction_dot[opamp] PASSED [ 47%]
+tests/test_schematic_connectivity.py::test_multiterminal_nets_have_junction_dot[comparator] PASSED [ 50%]
+tests/test_schematic_connectivity.py::test_multiterminal_nets_have_junction_dot[switch] PASSED [ 52%]
+tests/test_schematic_connectivity.py::test_multiterminal_nets_have_junction_dot[charge_pump] PASSED [ 54%]
+tests/test_schematic_connectivity.py::test_multiterminal_nets_have_junction_dot[vref] PASSED [ 57%]
+tests/test_schematic_connectivity.py::test_unconnected_crossings_have_hop[opamp] PASSED [ 59%]
+tests/test_schematic_connectivity.py::test_unconnected_crossings_have_hop[comparator] PASSED [ 61%]
+tests/test_schematic_connectivity.py::test_unconnected_crossings_have_hop[switch] PASSED [ 64%]
+tests/test_schematic_connectivity.py::test_unconnected_crossings_have_hop[charge_pump] PASSED [ 66%]
+tests/test_schematic_connectivity.py::test_unconnected_crossings_have_hop[vref] PASSED [ 69%]
+tests/test_schematic_connectivity.py::test_no_collinear_net_track_overlap[opamp] PASSED [ 71%]
+tests/test_schematic_connectivity.py::test_no_collinear_net_track_overlap[comparator] PASSED [ 73%]
+tests/test_schematic_connectivity.py::test_no_collinear_net_track_overlap[switch] PASSED [ 76%]
+tests/test_schematic_connectivity.py::test_no_collinear_net_track_overlap[charge_pump] PASSED [ 78%]
+tests/test_schematic_connectivity.py::test_no_collinear_net_track_overlap[vref] PASSED [ 80%]
+tests/test_schematic_connectivity.py::test_junction_dots_not_on_foreign_nets[opamp] PASSED [ 83%]
+tests/test_schematic_connectivity.py::test_junction_dots_not_on_foreign_nets[comparator] PASSED [ 85%]
+tests/test_schematic_connectivity.py::test_junction_dots_not_on_foreign_nets[switch] PASSED [ 88%]
+tests/test_schematic_connectivity.py::test_junction_dots_not_on_foreign_nets[charge_pump] PASSED [ 90%]
+tests/test_schematic_connectivity.py::test_junction_dots_not_on_foreign_nets[vref] PASSED [ 92%]

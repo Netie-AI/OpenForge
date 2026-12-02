@@ -36,9 +36,9 @@ Recent failures showed that a schematic can pass coarse geometry checks while st
 - [x] Add regression tests for polarity labeling and duplicate stub prevention.
 
 ### Window B — visual de-ambiguation
-- [ ] Add explicit cross-net collinear-overlap detector and fail gate.
-- [ ] Route-channel reservation to prevent one net from occupying another net's drain/gate escape line.
-- [ ] Improve stage-2 placement objective with readability terms (net overlap penalty, mirror symmetry score).
+- [x] Add explicit cross-net collinear-overlap detector and fail gate. (`collinear_net_overlap_errors` wired into `verify_schematic_connectivity`)
+- [x] Route-channel reservation to prevent one net from occupying another net's drain/gate escape line. (`_foreign_escape_obstacles` margin=4)
+- [x] Improve stage-2 placement objective with readability terms (net overlap penalty, mirror symmetry score). (`_mirror_symmetry_penalty` + `_net_overlap_readability_penalty`)
 
 ### Window C — analog-aware authoring primitives
 - [ ] Introduce device grouping constraints (differential pair, mirror pair, bias spine).

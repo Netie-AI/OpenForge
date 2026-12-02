@@ -1,0 +1,34 @@
+{
+  "level": "L1_switch",
+  "topology": "cmos_transmission_gate",
+  "category": "switch",
+  "netlist": "* OpenForge analog switch\n.param VDD=5.0\n.param WN=40.75736997343627u LENN=0.8062951875608235u WP=3564.761176809722u LENP=0.3891566011063258u\n.param WDRV=53.928420124677835u LENDRV=0.5u\n* openforge bundled models\n.model nmos_ana nmos (level=1 vto=0.7 kp=120u gamma=0.45 phi=0.8 lambda=0.02\n+ tox=1e-8 cgso=2e-10 cgdo=2e-10 cj=1e-4 cjsw=5e-10)\n.model pmos_ana pmos (level=1 vto=-0.7 kp=40u gamma=0.45 phi=0.8 lambda=0.03\n+ tox=1e-8 cgso=2e-10 cgdo=2e-10 cj=1e-4 cjsw=5e-10)\nVSUP vdd 0 {VDD}\nMn sig out ctrl 0 nmos_ana W={{WN}} L={{LENN}}\nMp out ctrl_n sig vdd pmos_ana W={{WP}} L={{LENP}}\nMnd ctrl_n ctrl 0 0 nmos_ana W={{WDRV}} L={{LENDRV}}\nMpd ctrl_n ctrl vdd vdd pmos_ana W={{WDRV}} L={{LENDRV}}\nRload out 0 1k\nCload out 0 10p\n\n.end\n",
+  "pin_graph": {
+    "sig": [
+      "MN.d",
+      "MP.s"
+    ],
+    "out": [
+      "MN.g",
+      "MP.d"
+    ],
+    "ctrl": [
+      "MN.s",
+      "MND.g",
+      "MPD.g"
+    ],
+    "ctrl_n": [
+      "MND.d",
+      "MP.g",
+      "MPD.d"
+    ],
+    "vdd": [
+      "MPD.s"
+    ]
+  },
+  "roundtrip_pass": true,
+  "ned": 0.0,
+  "svg": "data\\curriculum\\schematic_v1\\svg\\L1_switch.svg",
+  "corpus": "diagnostic_curriculum",
+  "fitness_eligible": false
+}

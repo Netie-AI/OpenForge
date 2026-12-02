@@ -1,0 +1,23 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.1.0, pluggy-1.6.0 -- C:\Users\oojia\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\oojia\OpenForge
+configfile: pyproject.toml
+plugins: anyio-4.9.0
+collecting ... collected 13 items
+
+tests/test_netlist_schematic.py::test_parse_opamp_devices PASSED         [  7%]
+tests/test_netlist_schematic.py::test_render_netlist_graph_has_multiple_devices PASSED [ 15%]
+tests/test_netlist_schematic.py::test_render_svg_uses_schematic_for_opamp PASSED [ 23%]
+tests/test_netlist_schematic.py::test_render_svg_uses_schematic_for_comparator PASSED [ 30%]
+tests/test_netlist_schematic.py::test_wires_are_orthogonal PASSED        [ 38%]
+tests/test_netlist_schematic.py::test_mosfet_symbols_not_boxes PASSED    [ 46%]
+tests/test_netlist_schematic.py::test_vdd_gnd_rails PASSED               [ 53%]
+tests/test_netlist_schematic.py::test_miller_cap_terminal_stubs_attach_to_signal_backbone PASSED [ 61%]
+tests/test_netlist_schematic.py::test_opamp_input_polarity_labels_match_topology PASSED [ 69%]
+tests/test_netlist_schematic.py::test_no_duplicate_terminal_stub_segments PASSED [ 76%]
+tests/test_netlist_schematic.py::test_terminal_stubs_use_fixed_escape_length PASSED [ 84%]
+tests/test_netlist_schematic.py::test_opamp_floorplan_row_order PASSED   [ 92%]
+tests/test_netlist_schematic.py::test_comparator_has_defined_floorplan PASSED [100%]
+
+======================= 13 passed in 407.11s (0:06:47) ========================

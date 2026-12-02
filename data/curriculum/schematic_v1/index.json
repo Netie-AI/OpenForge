@@ -1,0 +1,37 @@
+[
+  {
+    "level": "L1_switch",
+    "pass": true,
+    "ned": 0.0,
+    "sample": "data\\curriculum\\schematic_v1\\L1_switch.json",
+    "netlist_sp": "data\\curriculum\\schematic_v1\\L1_switch.sp"
+  },
+  {
+    "level": "L2_comparator",
+    "pass": true,
+    "ned": 0.0,
+    "sample": "data\\curriculum\\schematic_v1\\L2_comparator.json",
+    "netlist_sp": "data\\curriculum\\schematic_v1\\L2_comparator.sp"
+  },
+  {
+    "level": "L3_opamp",
+    "pass": true,
+    "ned": 0.0,
+    "sample": "data\\curriculum\\schematic_v1\\L3_opamp.json",
+    "netlist_sp": "data\\curriculum\\schematic_v1\\L3_opamp.sp"
+  },
+  {
+    "level": "L4_charge_pump",
+    "pass": true,
+    "ned": 0.0,
+    "sample": "data\\curriculum\\schematic_v1\\L4_charge_pump.json",
+    "netlist_sp": "data\\curriculum\\schematic_v1\\L4_charge_pump.sp"
+  },
+  {
+    "level": "L5_vref",
+    "pass": true,
+    "ned": 0.0,
+    "sample": "data\\curriculum\\schematic_v1\\L5_vref.json",
+    "netlist_sp": "data\\curriculum\\schematic_v1\\L5_vref.sp"
+  }
+]

@@ -117,14 +117,27 @@ _RENDERERS = {
 
 
 def render_svg(result: dict[str, Any]) -> str:
-    netlist = result.get("netlist") or ""
-    graph = render_netlist_graph_svg(netlist, result) if netlist else None
-    if graph:
-        svg = graph
+    """Render schematic SVG. ``schematic_view``: ``device`` (default) or ``block``."""
+    view = str(result.get("schematic_view") or "device").lower()
+    if view == "block":
+        from openanalog.eda.hierarchy import infer_hierarchy_from_result, render_block_svg
+
+        match = infer_hierarchy_from_result(result)
+        if match is not None:
+            svg = render_block_svg(result, match)
+        else:
+            cat = result.get("category", "opamp")
+            fn = _RENDERERS.get(cat, _opamp_svg)
+            svg = fn(result)
     else:
-        cat = result.get("category", "opamp")
-        fn = _RENDERERS.get(cat, _opamp_svg)
-        svg = fn(result)
+        netlist = result.get("netlist") or ""
+        graph = render_netlist_graph_svg(netlist, result) if netlist else None
+        if graph:
+            svg = graph
+        else:
+            cat = result.get("category", "opamp")
+            fn = _RENDERERS.get(cat, _opamp_svg)
+            svg = fn(result)
     meets = result.get("meets_all")
     badge = "PASS" if meets else "PARTIAL"
     color = "#3fd17a" if meets else "#ffcc66"

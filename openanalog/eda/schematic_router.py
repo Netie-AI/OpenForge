@@ -776,9 +776,13 @@ def _foreign_escape_obstacles(
     net_name: str,
     exempt_points: set[tuple[int, int]],
     *,
-    margin: int = 3,
+    margin: int = 4,
 ) -> list[Rect]:
-    """Protect other nets' terminal escape corridors and endpoints."""
+    """Window B route-channel reservation: protect other nets' drain/gate escapes.
+
+    Foreign terminal stub corridors are treated as reserved tracks so a later net
+    cannot occupy another net's pin escape line (collinear false-short precursor).
+    """
     def segment_rect(x1: int, y1: int, x2: int, y2: int, pad: int) -> Rect | None:
         if x1 == x2:
             x = x1

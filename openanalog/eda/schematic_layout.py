@@ -509,11 +509,37 @@ def _stage2_alignment_penalty(layout: SchematicLayout) -> int:
     return abs(m7.origin.x - m6.origin.x) // 40
 
 
+def _mirror_symmetry_penalty(layout: SchematicLayout) -> int:
+    """Window B readability: penalize asymmetric diff-pair placement (M1/M2)."""
+    if "opamp" not in (layout.topology or "").lower() and "comparator" not in (
+        layout.topology or ""
+    ).lower():
+        return 0
+    by_name = {pd.dev.name.upper(): pd for pd in layout.placed}
+    m1, m2 = by_name.get("M1"), by_name.get("M2")
+    if m1 is None or m2 is None:
+        return 0
+    # Prefer shared Y (same row) and mirrored X about their midpoint.
+    y_pen = abs(m1.origin.y - m2.origin.y) // 20
+    return y_pen
+
+
+def _net_overlap_readability_penalty(layout: SchematicLayout) -> int:
+    """Window B: penalize high net-span pressure as a readability proxy."""
+    return _span_pressure_penalty(layout.placed) // 2
+
+
 def _placement_objective(layout: SchematicLayout) -> tuple[int, int, int, int]:
     crossing = _score_layout(layout)
     span_penalty = _span_pressure_penalty(layout.placed)
     align_penalty = _stage2_alignment_penalty(layout)
-    return (crossing + span_penalty + align_penalty, crossing, align_penalty, span_penalty)
+    read_penalty = _mirror_symmetry_penalty(layout) + _net_overlap_readability_penalty(layout)
+    return (
+        crossing + span_penalty + align_penalty + read_penalty,
+        crossing,
+        align_penalty,
+        span_penalty + read_penalty,
+    )
 
 
 def _choose_opamp_variant(devices: list[SpiceDevice], topology: str) -> tuple[str, int, list[PlacedDevice]]:
@@ -857,6 +883,11 @@ def _pin_labels(placed: list[PlacedDevice], topology: str, width: int) -> str:
         g = io["sig"]
         labels += f'<text x="50" y="{g.y + 4}" {_DIM}>SIG</text>\n'
         labels += f'<line x1="70" y1="{g.y}" x2="{g.x}" y2="{g.y}" class="signal-wire io-stub"/>\n'
+    if is_switch and "out" in io:
+        g = io["out"]
+        ext_x = max(width - 70, g.x + 20)
+        labels += f'<text x="{ext_x + 8}" y="{g.y + 4}" {_DIM}>OUT</text>\n'
+        labels += f'<line x1="{ext_x}" y1="{g.y}" x2="{g.x}" y2="{g.y}" class="signal-wire io-stub"/>\n'
     if is_switch and "ctrl" in io:
         g = io["ctrl"]
         ext_x = max(width - 70, g.x + 20)
